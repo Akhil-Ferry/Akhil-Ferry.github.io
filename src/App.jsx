@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Spline from '@splinetool/react-spline';
 import './App.css';
+import SkillsSection from './SkillsSection';
 
 // helper to resolve public/ assets correctly (works with import.meta.env.BASE_URL)
 const asset = (p) => import.meta.env.BASE_URL + String(p).replace(/^\//, '');
@@ -41,8 +42,7 @@ export const BackgroundCanvas = ({ isDarkMode, currentSection }) => {
 };
 
 const App = () => {
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const [currentSection, setCurrentSection] = useState('hero');
 
   // scroll helper
@@ -52,14 +52,7 @@ const App = () => {
   };
 
   useEffect(() => {
-    setIsLoaded(true);
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) setIsDarkMode(savedTheme === 'dark');
-  }, []);
-
-  useEffect(() => {
     document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
-    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
   }, [isDarkMode]);
 
   useEffect(() => {
@@ -185,11 +178,10 @@ const App = () => {
           <div className="about-content">
             <motion.div className="about-text" initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.2 }} viewport={{ once: true }}>
               <p>
-                Passionate Software Engineer skilled in C++, Python, JavaScript and Java, with strong foundations in
-                data structures, algorithms and object-oriented programming. Experienced in developing AI-powered
-                and full-stack applications using PyTorch, TensorFlow and Spring Boot. Adept at problem-solving,
-                collaborative coding, and learning new technologies—aligned with Microsoft's culture of innovation and
-                continuous growth.
+                Passionate Software Engineer skilled in Python, C++, and JavaScript, with strong foundations in data
+                structures, algorithms, machine learning, and full-stack development. Experienced in building
+                AI-powered applications, REST APIs, analytics dashboards, and multimodal machine learning systems
+                with Python, React, PyTorch, TensorFlow, and modern data tools.
               </p>
               <div className="social-links">
                 <a href="https://www.linkedin.com/in/akhil-pulipaka-6901a7263/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
@@ -211,42 +203,7 @@ const App = () => {
         </div>
       </section>
 
-      <section className="section skills-section">
-        <div className="container">
-          <motion.div className="section-header" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }}>
-            <h2 className="section-title">Technical Skills</h2>
-            <div className="title-underline" />
-          </motion.div>
-
-          <div className="skills-grid">
-            {[
-              { name: 'C', icon: '/c.png', level: 70 },
-              { name: 'C++', icon: '/c++.png', level: 70 },
-              { name: 'Java', icon: '/java.png', level: 70 },
-              { name: 'Python', icon: '/python.png', level: 70 },
-              { name: 'PyTorch', icon: '/pytorch.png', level: 62 },
-              { name: 'TensorFlow', icon: '/tensorflow.png', level: 70 },
-              { name: 'JavaScript', icon: '/javascript.png', level: 75 },
-              { name: 'React.js', icon: '/react.png', level: 75 },
-              { name: 'Node.js', icon: '/nodejs.png', level: 70 },
-              { name: 'Spring Boot', icon: '/springboot.png', level: 25 },
-              { name: 'MySQL', icon: '/mysql.png', level: 78 },
-              { name: 'PostgreSQL', icon: '/postgresql.png', level: 75 },
-              { name: 'MongoDB', icon: '/mongodb.png', level: 80 }
-            ].map((skill, index) => (
-              <motion.div key={skill.name} className="skill-card" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} whileHover={{ y: -5, scale: 1.02 }} transition={{ duration: 0.4, delay: index * 0.1 }} viewport={{ once: true }}>
-                <div className="skill-icon-wrapper">
-                  <img src={asset(skill.icon)} alt={skill.name} className="skill-icon" />
-                </div>
-                <h3 className="skill-name">{skill.name}</h3>
-                <div className="skill-progress">
-                  <div className="skill-progress-bar" style={{ width: `${skill.level}%` }} />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <SkillsSection />
 
       <section id="projects" className="section projects-section">
         <div className="container">
@@ -258,28 +215,34 @@ const App = () => {
           <div className="projects-grid">
             {[
               {
-                title: "Fine-Tuned Vision-Language Model for Sports Image",
-                description: "Fine-tuned the BLIP model on a custom sports dataset to generate context-aware image captions. Integrated DETR for object detection to enhance caption accuracy and scene understanding.",
-                tech: ["PyTorch", "BLIP", "DETR", "Python", "Computer Vision"],
-                image: '/project1.png'
+                title: "AI-Powered Resume Analysis System",
+                description: "Built an NLP-driven resume builder and analysis platform with Flask and PostgreSQL. Integrated the OpenAI API and vector embeddings for semantic resume analysis, job-description alignment, and context-aware, keyword-targeted recommendations through scalable REST APIs.",
+                tech: ["Python", "Flask", "PostgreSQL", "OpenAI API", "NLP", "Vector Embeddings"],
+                image: '/project1.png',
+                codeUrl: 'https://github.com/Akhil-Ferry/AI-Powered-Resume-Analysis-System.git'
               },
               {
-                title: "Resume AI",
-                description: "AI-powered platform that analyzes resumes and provides keyword-based improvement suggestions. Integrated an NLP-driven chatbot to generate tailored resume content aligned with job descriptions.",
-                tech: ["NLP", "AI", "React", "SpringBoot", "API"],
-                image: '/project2.png'
+                title: "Quantitative Backtesting & Analytics Dashboard",
+                description: "Developed a Django analytics platform to backtest algorithmic strategies across historical datasets. Built Pandas and NumPy data pipelines, statistical analysis modules for rolling averages, variance, and correlation, and interactive reports for evaluating model reliability and optimizing strategy parameters.",
+                tech: ["Python", "Django", "PostgreSQL", "Pandas", "Matplotlib"],
+                image: '/project2.png',
+                url: 'https://quantitative-analytics.streamlit.app/'
               },
               {
-                title: "Student Database Management",
-                description: "A comprehensive system to track and manage student data using Flask and MySQL with advanced filtering and reporting capabilities.",
-                tech: ["Flask", "MySQL", "Python", "Bootstrap"],
-                image: '/project3.png'
+                title: "Fine-Tuned Vision-Language Model for Sports Image Captioning",
+                description: "Built a multimodal vision-language pipeline combining a ViT image encoder with a BERT text encoder for sports image understanding. Designed a fusion layer for 768-dimensional visual and textual features, with modular training and inference scripts, checkpointing, GPU acceleration, and learning-rate scheduling.",
+                tech: ["PyTorch", "BLIP", "DETR", "Hugging Face", "Python"],
+                image: '/project3.png',
+                url: 'https://colab.research.google.com/drive/1gaMzunNylTsjiD0Rg8BQUsqLAS9SRO9S?usp=sharing',
+                linkLabel: 'Open in Colab'
               }
             ].map((project, index) => (
               <motion.div key={project.title} className="project-card" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} whileHover={{ y: -10 }} transition={{ duration: 0.6, delay: index * 0.2 }} viewport={{ once: true }}>
-                <div className="project-image" style={{ backgroundImage: `url(${asset(project.image)})` }}>
+                <div className="project-image">
+                  <img src={asset(project.image)} alt={`${project.title} preview`} loading="lazy" />
                   <div className="project-overlay">
-                    <button className="view-project-btn">View Project</button>
+                    {project.url && <a className="view-project-btn" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} (opens in a new tab)`}>{project.linkLabel || 'View Project'}</a>}
+                    {project.codeUrl && <a className="view-project-btn" href={project.codeUrl} target="_blank" rel="noopener noreferrer" aria-label={`View code for ${project.title} (opens in a new tab)`}>View code</a>}
                   </div>
                 </div>
                 <div className="project-content">
@@ -288,6 +251,7 @@ const App = () => {
                   <div className="project-tech">
                     {project.tech.map(tech => <span key={tech} className="tech-tag">{tech}</span>)}
                   </div>
+
                 </div>
               </motion.div>
             ))}
@@ -315,12 +279,6 @@ const App = () => {
                 institution: "SR University, Warangal",
                 period: "Nov 2021 - Jul 2025",
                 description: "Pursuing undergraduate degree with focus on software development, AI, data structures and algorithms."
-              },
-              {
-                degree: "Intermediate (12th)",
-                institution: "SR-Edu Center, Hanamakonda",
-                period: "2019-2021",
-                description: "Completed with 71% focusing on Mathematics, Physics, and Chemistry."
               }
             ].map((edu, index) => (
               <motion.div key={edu.degree} className="education-item" initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: index * 0.2 }} viewport={{ once: true }}>

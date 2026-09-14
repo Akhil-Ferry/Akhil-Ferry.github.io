@@ -1,0 +1,54 @@
+.section.skills-section {
+  padding: 2.5rem 1.25rem;
+  background: var(--bg-primary);
+}
+
+.skills-section .container { max-width: 1000px; position: relative; }
+.skills-marquees { display: grid; gap: 5px; }
+.skills-row {
+  overflow: hidden;
+  container-type: inline-size;
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+.skills-track {
+  display: flex;
+  width: max-content;
+  animation: skills-scroll var(--scroll-duration) linear infinite;
+}
+.skills-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  flex-shrink: 0;
+  list-style: none;
+  padding: 0 5px 0 0;
+  margin: 0;
+}
+.skill-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.skill-tab-logo, .skill-tab-fallback { width: 18px; height: 18px; flex-shrink: 0; }
+.skill-tab-logo { object-fit: contain; }
+.skill-tab-fallback { display: grid; place-items: center; font: 8px monospace; color: var(--text-secondary); }
+:root[data-theme='dark'] .skill-tab-logo-git { filter: invert(1); }
+.skills-marquees:hover .skills-track { animation-play-state: paused; }
+@keyframes skills-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .skills-track { animation: none; width: 100%; }
+  .skills-row { mask-image: none; }
+  .skills-group { min-width: 0; flex-wrap: wrap; justify-content: flex-start; padding: 0; }
+  .skills-group[aria-hidden='true'], .skill-tab[aria-hidden='true'] { display: none; }
+}
