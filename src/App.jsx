@@ -184,7 +184,7 @@ const App = () => {
                 with Python, React, PyTorch, TensorFlow, and modern data tools.
               </p>
               <div className="social-links">
-                <a href="https://www.linkedin.com/in/akhil-pulipaka-6901a7263/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+                <a href="https://www.linkedin.com/in/akhil-pulipaka/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
                   <span className="social-in" aria-hidden="true">in</span>
                 </a>
                 <a href="https://github.com/Akhil-Ferry" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" className="github-link">
