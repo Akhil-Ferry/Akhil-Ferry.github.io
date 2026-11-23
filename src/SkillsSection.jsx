@@ -30,6 +30,7 @@ function SkillLogo({ name, filename, initials }) {
   ) : (
     <img className={`skill-tab-logo${name === 'Git' ? ' skill-tab-logo-git' : ''}`}
       src={`${import.meta.env.BASE_URL}${filename}`} alt="" width="16" height="16"
+      loading="lazy" decoding="async"
       onError={() => setFailed(true)} />
   );
 }

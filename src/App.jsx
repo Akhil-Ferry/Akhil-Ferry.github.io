@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import Spline from '@splinetool/react-spline';
 import './App.css';
-import SkillsSection from './SkillsSection';
+
+const Spline = lazy(() => import('@splinetool/react-spline'));
+const SkillsSection = lazy(() => import('./SkillsSection'));
 
 // helper to resolve public/ assets correctly (works with import.meta.env.BASE_URL)
 const asset = (p) => import.meta.env.BASE_URL + String(p).replace(/^\//, '');
@@ -44,6 +45,17 @@ export const BackgroundCanvas = ({ isDarkMode, currentSection }) => {
 const App = () => {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [currentSection, setCurrentSection] = useState('hero');
+  const [loadSpline, setLoadSpline] = useState(false);
+
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(() => setLoadSpline(true), { timeout: 1500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timeoutId = window.setTimeout(() => setLoadSpline(true), 1000);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
 
   // scroll helper
   const scrollTo = (id) => {
@@ -56,7 +68,7 @@ const App = () => {
   }, [isDarkMode]);
 
   useEffect(() => {
-    const ids = ['hero-section', 'about', 'projects', 'experience', 'contact'];
+    const ids = ['hero-section', 'about', 'projects', 'contact'];
     const elements = ids.map(id => document.getElementById(id)).filter(Boolean);
     if (!elements.length) return;
 
@@ -68,7 +80,6 @@ const App = () => {
             'hero-section': 'hero',
             about: 'about',
             projects: 'projects',
-            experience: 'experience',
             contact: 'contact'
           };
           setCurrentSection(map[id] || 'hero');
@@ -95,7 +106,6 @@ const App = () => {
         <div className="nav-links" role="menu" aria-label="Sections">
           <button className="nav-btn" onClick={() => scrollTo('about')} aria-label="About">About</button>
           <button className="nav-btn" onClick={() => scrollTo('projects')} aria-label="Projects">Projects</button>
-          <button className="nav-btn" onClick={() => scrollTo('experience')} aria-label="Experience">Experience</button>
           <button className="nav-btn" onClick={() => scrollTo('contact')} aria-label="Contact">Contact</button>
 
           <button
@@ -142,7 +152,6 @@ const App = () => {
             </h1>
             <p className="hero-description" style={{ textAlign: 'center' }}>
               Passionate about creating innovative solutions through code.
-              Recently Graduated from SR University.
             </p>
             <div className="hero-buttons" style={{ justifyContent: 'center' }}>
               <a href="#projects" className="btn-primary" onClick={(e) => { e.preventDefault(); scrollTo('projects'); }}>View Projects</a>
@@ -160,10 +169,14 @@ const App = () => {
         </div>
 
         <div className="hero-spline" aria-hidden style={{ position: 'absolute', inset: 0 }}>
-          <Spline
-            scene="https://prod.spline.design/hmTzkUgC8bJjZveF/scene.splinecode"
-            style={{ pointerEvents: 'none', width: '100%', height: '100%' }}
-          />
+          {loadSpline && (
+            <Suspense fallback={null}>
+              <Spline
+                scene="https://prod.spline.design/hmTzkUgC8bJjZveF/scene.splinecode"
+                style={{ pointerEvents: 'none', width: '100%', height: '100%' }}
+              />
+            </Suspense>
+          )}
           <div className="spline-gradient-overlay" />
         </div>
       </section>
@@ -197,13 +210,15 @@ const App = () => {
             </motion.div>
 
             <motion.div className="profile-image-container" initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.4 }} viewport={{ once: true }}>
-              <img src={asset(isDarkMode ? 'mask-white.png' : 'mask-black.png')} alt="Akhil Pulipaka" className="profile-image" />
+              <img src={asset(isDarkMode ? 'mask-white.png' : 'mask-black.png')} alt="Akhil Pulipaka" className="profile-image" loading="lazy" decoding="async" />
             </motion.div>
           </div>
         </div>
       </section>
 
-      <SkillsSection />
+      <Suspense fallback={<div className="section" aria-hidden="true" />}>
+        <SkillsSection />
+      </Suspense>
 
       <section id="projects" className="section projects-section">
         <div className="container">
@@ -278,7 +293,7 @@ const App = () => {
                 degree: "B.Tech Computer Science",
                 institution: "SR University, Warangal",
                 period: "Nov 2021 - Jul 2025",
-                description: "Pursuing undergraduate degree with focus on software development, AI, data structures and algorithms."
+                description: "Completed an undergraduate degree with a focus on software development, AI, data structures and algorithms."
               }
             ].map((edu, index) => (
               <motion.div key={edu.degree} className="education-item" initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: index * 0.2 }} viewport={{ once: true }}>
@@ -294,61 +309,23 @@ const App = () => {
         </div>
       </section>
 
-      <section id="experience" className="section experience-section">
-        <div className="container">
-          <motion.div className="section-header" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }}>
-            <h2 className="section-title">Professional Experience</h2>
-            <div className="title-underline" />
-          </motion.div>
-
-          <div className="education-timeline">
-            {[
-              {
-                degree: "AI-ML Engineer (Intern)",
-                institution: "AlphaTerra (Prop-Tech)",
-                period: "Jul 2025 - Oct 2025",
-                location: "Hyderabad, Telangana",
-                description: "Developed Python-based ML pipelines for predictive analytics, including data scraping, processing, and building a house price prediction model using XGBoost. Worked on a RAG application with LangChain for intelligent information retrieval and context-aware responses."
-              }
-            ].map((exp, index) => (
-              <motion.div key={exp.degree} className="education-item" initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: index * 0.2 }} viewport={{ once: true }}>
-                <div className="education-content">
-                  <div className="education-year">{exp.period}</div>
-                  <h3 className="education-degree">{exp.degree}</h3>
-                  <h4 className="education-institution">{exp.institution}</h4>
-                  {exp.location && <p className="education-location" style={{ fontSize: '0.9rem', color: '#666', marginBottom: '0.5rem' }}>{exp.location}</p>}
-                  <p className="education-description">{exp.description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section id="contact" className="section contact-section">
         <div className="container">
           <motion.div className="section-header" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }}>
-            <h2 className="section-title">Get In Touch</h2>
+            <h2 className="section-title">
+              <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=pulipakaakhil@gmail.com"
+                className="contact-email contact-title-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Get in touch by composing an email in Gmail"
+              >
+                Get In Touch
+              </a>
+            </h2>
             <div className="title-underline" />
             <p className="section-subtitle">Let's collaborate on exciting projects or discuss opportunities</p>
           </motion.div>
-
-          <div className="contact-content">
-            <motion.a
-              href="https://mail.google.com/mail/?view=cm&fs=1&to=pulipakaakhil@gmail.com"
-              className="contact-email"
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.4 }}
-              viewport={{ once: true }}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Compose email in Gmail"
-            >
-              pulipakaakhil@gmail.com
-            </motion.a>
-          </div>
         </div>
       </section>
 
